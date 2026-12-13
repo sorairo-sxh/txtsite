@@ -539,6 +539,38 @@ pre.txt.pre-nowrap {
   margin-left: 8px;
 }
 
+/* image gallery */
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.shot {
+  display: block;
+  width: 30%;
+  min-width: 140px;
+  border: 1px solid #e4e2d8;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  color: #23241f;
+  font-size: 12px;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+.shot span {
+  display: block;
+  padding: 4px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 </style>
 <link rel="icon" href="data:,">
 </head>
@@ -548,6 +580,7 @@ pre.txt.pre-nowrap {
 <article class="static-page">
 <h1>网址导航</h1>
 <p class="lead">常用网站和云游戏入口，和小说分开。部分网站在特定网络下可能无法访问。</p>
+<p><a class="btn" href="images.html">图片墙（GitHub 相册）</a></p>
 <section class="link-group"><h2>搜索引擎</h2><ul class="link-list"><li><a href="https://cn.bing.com/" target="_blank" rel="noopener noreferrer">Bing</a> <span class="link-desc">微软 Bing 搜索</span></li><li><a href="https://www.baidu.com/" target="_blank" rel="noopener noreferrer">百度</a> <span class="link-desc">百度搜索</span></li><li><a href="https://yandex.ru/" target="_blank" rel="noopener noreferrer">Yandex</a> <span class="link-desc">俄罗斯搜索引擎</span></li><li><a href="https://www.google.com/" target="_blank" rel="noopener noreferrer">Google</a> <span class="link-desc">国内网络可能无法访问</span></li></ul></section>
 <section class="link-group"><h2>云游戏</h2><ul class="link-list"><li><a href="https://ys.mihoyo.com/cloud/" target="_blank" rel="noopener noreferrer">云·原神</a> <span class="link-desc">米哈游官方云游戏</span></li><li><a href="https://sr.mihoyo.com/cloud/" target="_blank" rel="noopener noreferrer">云·星穹铁道</a> <span class="link-desc">米哈游官方云游戏</span></li><li><a href="https://endfield.hypergryph.com/cloud" target="_blank" rel="noopener noreferrer">云·终末地</a> <span class="link-desc">鹰角网络云游戏</span></li><li><a href="https://mhyy.mihoyo.com/" target="_blank" rel="noopener noreferrer">米哈游云游戏</a> <span class="link-desc">米哈游云游戏平台</span></li></ul></section>
 <section class="link-group"><h2>AI 工具</h2><ul class="link-list"><li><a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a> <span class="link-desc">深度求索 AI 对话</span></li><li><a href="https://www.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek 官网</a> <span class="link-desc">模型与产品介绍</span></li></ul></section>
