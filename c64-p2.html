@@ -572,6 +572,244 @@ pre.txt.pre-nowrap {
   white-space: nowrap;
 }
 
+/* in-site browser */
+.browser-bar {
+  margin: 14px 0;
+}
+.browser-bar input {
+  width: 65%;
+  max-width: 520px;
+  padding: 8px 10px;
+  font-size: 16px;
+  border: 1px solid #c8c6bc;
+  border-radius: 4px;
+  background: #fff;
+  color: #23241f;
+}
+.browser-quick {
+  margin: 10px 0;
+}
+.browser-view-tools {
+  margin: 8px 0;
+}
+.browser-angle {
+  display: inline-block;
+  margin: 0 0 8px 4px;
+  color: #78786f;
+  font-size: 14px;
+  vertical-align: middle;
+}
+.browser-frame-wrap {
+  position: relative;
+  overflow: hidden;
+  margin: 14px 0;
+  height: 480px;
+  height: 65vh;
+  min-height: 400px;
+}
+.browser-frame-wrap iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #c8c6bc;
+  border-radius: 6px;
+  background: #fff;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transform-origin: center center;
+}
+
+/* reader controls */
+.reader-tools {
+  margin: 0 0 12px;
+}
+.reader-tools .font-size-label {
+  display: inline-block;
+  min-width: 44px;
+  padding: 6px 4px;
+  margin: 0 2px 8px 0;
+  text-align: center;
+  color: #78786f;
+  font-size: 14px;
+}
+
+/* fullscreen reader (native fullscreen when available, CSS fallback otherwise) */
+html.reader-fs .site-header,
+html.reader-fs .site-footer,
+html.reader-fs .crumbs,
+html.reader-fs .file-meta,
+html.reader-fs .admin-links,
+html.reader-fs .notice {
+  display: none;
+}
+html.reader-fs .wrap {
+  max-width: none;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+html.reader-fs main.wrap {
+  padding-top: 8px;
+}
+
+/* manual night mode */
+html.reader-dark,
+html.reader-dark body {
+  background: #101210;
+  color: #dfe3dc;
+}
+html.reader-dark a {
+  color: #8fd0b3;
+}
+html.reader-dark .site-header {
+  background: #17231d;
+}
+html.reader-dark .brand {
+  color: #eef5f0;
+}
+html.reader-dark .site-nav a {
+  color: #cfe2d8;
+}
+html.reader-dark .site-footer {
+  border-top-color: #2a3029;
+  color: #a2a9a0;
+}
+html.reader-dark .reader h1 {
+  color: #eef3ed;
+}
+html.reader-dark pre.txt {
+  background: #171b18;
+  border-color: #2b332c;
+  color: #dfe4dd;
+}
+html.reader-dark .btn {
+  background: #1f2520;
+  border-color: #3c463e;
+  color: #dfe4dd;
+}
+html.reader-dark .btn:hover {
+  background: #283029;
+}
+html.reader-dark .btn-primary {
+  background: #2f6a55;
+  border-color: #2f6a55;
+  color: #fff;
+}
+html.reader-dark .btn-primary:hover {
+  background: #3a7b64;
+}
+html.reader-dark .crumbs,
+html.reader-dark .file-meta,
+html.reader-dark .hint,
+html.reader-dark .list-count,
+html.reader-dark .site-footer,
+html.reader-dark .pager .current,
+html.reader-dark .reader-tools .font-size-label {
+  color: #a7afa5;
+}
+html.reader-dark .pager a {
+  background: #171b18;
+  border-color: #2b332c;
+  color: #8fd0b3;
+}
+html.reader-dark .pager .current {
+  background: #20251f;
+}
+html.reader-dark .notice {
+  background: #2a2414;
+  border-color: #5a4a24;
+  color: #f0d58a;
+}
+html.reader-dark .jump-form input[type="number"],
+html.reader-dark .jump-form button {
+  background: #171b18;
+  border-color: #2b332c;
+  color: #dfe4dd;
+}
+html.reader-dark code {
+  background: #262a25;
+}
+@media (prefers-color-scheme: dark) {
+  html.reader-light,
+  html.reader-light body {
+    background: #f6f5f1;
+    color: #23241f;
+  }
+  html.reader-light a {
+    color: #215c49;
+  }
+  html.reader-light .site-header {
+    background: #2f4f43;
+  }
+  html.reader-light .brand {
+    color: #fff;
+  }
+  html.reader-light .site-nav a {
+    color: #d9e6df;
+  }
+  html.reader-light .site-footer {
+    border-top-color: #e2dfd5;
+    color: #78786f;
+  }
+  html.reader-light .reader h1 {
+    color: #23241f;
+  }
+  html.reader-light pre.txt {
+    background: #fff;
+    border-color: #e4e1d7;
+    color: #23241f;
+  }
+  html.reader-light .btn {
+    background: #fff;
+    border-color: #cbc6b8;
+    color: #32332d;
+  }
+  html.reader-light .btn:hover {
+    background: #f1efe7;
+  }
+  html.reader-light .btn-primary {
+    background: #2f4f43;
+    border-color: #2f4f43;
+    color: #fff;
+  }
+  html.reader-light .crumbs,
+  html.reader-light .file-meta,
+  html.reader-light .hint,
+  html.reader-light .list-count,
+  html.reader-light .site-footer,
+  html.reader-light .pager .current,
+  html.reader-light .reader-tools .font-size-label {
+    color: #78786f;
+  }
+  html.reader-light .pager a {
+    background: #fff;
+    border-color: #cfcabc;
+    color: #215c49;
+  }
+  html.reader-light .pager .current {
+    background: #ecebe4;
+    color: #6b6c64;
+  }
+  html.reader-light .notice {
+    background: #fff8e1;
+    border-color: #efe0a6;
+    color: #7a5b00;
+  }
+  html.reader-light .jump-form input[type="number"],
+  html.reader-light .jump-form button {
+    background: #fff;
+    border-color: #c8c6bc;
+    color: #23241f;
+  }
+  html.reader-light .jump-form button {
+    background: #ecebe4;
+  }
+  html.reader-light code {
+    background: #ecebe4;
+  }
+}
+
 </style>
 <link rel="icon" href="data:,">
 </head>
@@ -643,11 +881,38 @@ pre.txt.pre-nowrap {
 <nav class="pager"><a rel="prev" href="c63.html">上一章</a> · <a rel="next" href="c65.html">下一章</a></nav>
 </article>
 </main>
-<footer class="site-footer"><div class="wrap"><p>TXT 在线书库 · dekcol.top · 纯文本在线阅读 · <a href="about.html">关于本站</a></p></div></footer>
+<footer class="site-footer"><div class="wrap"><p>TXT 在线书库 · dekcol.top · 纯文本在线阅读 · <a href="about.html">关于本站</a> · <a href="http://39.106.92.22:8080/admin">管理入口</a></p></div></footer>
 <script>/* txtsite - tiny ES5-only enhancement script. The site is fully usable without it. */
 (function () {
   "use strict";
 
+  function hasClass(el, name) {
+    return (" " + el.className + " ").indexOf(" " + name + " ") !== -1;
+  }
+  function addClass(el, name) {
+    if (!hasClass(el, name)) {
+      el.className = (el.className ? el.className + " " : "") + name;
+    }
+  }
+  function removeClass(el, name) {
+    el.className = (" " + el.className + " ")
+      .replace(" " + name + " ", " ")
+      .replace(/^\s+|\s+$/g, "");
+  }
+  function storeGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+  function storeSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (e) {}
+  }
+
+  var docEl = document.documentElement;
   var pre = document.getElementById("content");
   var toggle = document.getElementById("wrap-toggle");
   if (pre && toggle) {
@@ -657,6 +922,169 @@ pre.txt.pre-nowrap {
       pre.className = wrapped ? "txt" : "txt pre-nowrap";
       toggle.innerHTML = wrapped ? "自动换行：开" : "自动换行：关";
     };
+  }
+
+  /* reader controls: fullscreen, night mode, font size */
+  if (pre) {
+    var tools = document.createElement("div");
+    tools.className = "reader-tools";
+
+    function makeButton(id, label, title) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = id;
+      btn.className = "btn";
+      btn.innerHTML = label;
+      btn.setAttribute("title", title);
+      return btn;
+    }
+
+    var fsBtn = makeButton("reader-fs-btn", "全屏", "全屏阅读");
+    var themeBtn = makeButton("reader-theme-btn", "黑夜", "切换黑夜/白天");
+    var minusBtn = makeButton("reader-font-minus", "A-", "减小字号");
+    var plusBtn = makeButton("reader-font-plus", "A+", "放大字号");
+    var fontLabel = document.createElement("span");
+    fontLabel.id = "reader-font-label";
+    fontLabel.className = "font-size-label";
+    fontLabel.innerHTML = "16px";
+
+    tools.appendChild(fsBtn);
+    tools.appendChild(themeBtn);
+    tools.appendChild(minusBtn);
+    tools.appendChild(fontLabel);
+    tools.appendChild(plusBtn);
+    if (pre.parentNode) {
+      pre.parentNode.insertBefore(tools, pre);
+    }
+
+    var fsOn = false;
+    function fsElement() {
+      return (
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement ||
+        null
+      );
+    }
+    function updateFsButton() {
+      fsBtn.innerHTML = fsOn ? "退出全屏" : "全屏";
+    }
+    function setFs(on) {
+      fsOn = !!on;
+      if (fsOn) {
+        addClass(docEl, "reader-fs");
+      } else {
+        removeClass(docEl, "reader-fs");
+      }
+      updateFsButton();
+    }
+    function requestNativeFs() {
+      var fn =
+        docEl.requestFullscreen ||
+        docEl.webkitRequestFullscreen ||
+        docEl.msRequestFullscreen;
+      if (!fn) {
+        return;
+      }
+      try {
+        var result = fn.call(docEl);
+        if (result && result["catch"]) {
+          result["catch"](function () {});
+        }
+      } catch (e) {}
+    }
+    function exitNativeFs() {
+      var fn =
+        document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.msExitFullscreen;
+      if (!fn) {
+        return;
+      }
+      try {
+        fn.call(document);
+      } catch (e) {}
+    }
+    fsBtn.onclick = function () {
+      if (fsOn) {
+        setFs(false);
+        if (fsElement()) {
+          exitNativeFs();
+        }
+      } else {
+        setFs(true);
+        requestNativeFs();
+      }
+    };
+    function onFullscreenChange() {
+      if (fsElement()) {
+        if (!fsOn) {
+          setFs(true);
+        }
+      } else if (fsOn) {
+        setFs(false);
+      }
+    }
+    if (document.addEventListener) {
+      document.addEventListener("fullscreenchange", onFullscreenChange, false);
+      document.addEventListener("webkitfullscreenchange", onFullscreenChange, false);
+      document.addEventListener("MSFullscreenChange", onFullscreenChange, false);
+    }
+
+    var THEME_KEY = "txtsite.reader.theme";
+    var storedTheme = storeGet(THEME_KEY);
+    var autoDark = !!(
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+    );
+    var dark = storedTheme === "dark" || (storedTheme === null && autoDark);
+    function applyTheme() {
+      removeClass(docEl, "reader-dark");
+      removeClass(docEl, "reader-light");
+      if (dark) {
+        addClass(docEl, "reader-dark");
+      } else if (storedTheme !== null) {
+        addClass(docEl, "reader-light");
+      }
+      themeBtn.innerHTML = dark ? "白天" : "黑夜";
+    }
+    themeBtn.onclick = function () {
+      dark = !dark;
+      storedTheme = dark ? "dark" : "light";
+      storeSet(THEME_KEY, storedTheme);
+      applyTheme();
+    };
+    applyTheme();
+
+    var FONT_KEY = "txtsite.reader.font";
+    var MIN_FONT = 12;
+    var MAX_FONT = 36;
+    var FONT_STEP = 2;
+    var initialFont = 16;
+    if (window.getComputedStyle) {
+      var computed = parseFloat(window.getComputedStyle(pre).fontSize);
+      if (!isNaN(computed)) {
+        initialFont = Math.round(computed);
+      }
+    }
+    var savedFont = parseInt(storeGet(FONT_KEY), 10);
+    var fontSize =
+      savedFont >= MIN_FONT && savedFont <= MAX_FONT ? savedFont : initialFont;
+    function applyFont() {
+      pre.style.fontSize = fontSize + "px";
+      fontLabel.innerHTML = fontSize + "px";
+    }
+    minusBtn.onclick = function () {
+      fontSize = Math.max(MIN_FONT, fontSize - FONT_STEP);
+      storeSet(FONT_KEY, String(fontSize));
+      applyFont();
+    };
+    plusBtn.onclick = function () {
+      fontSize = Math.min(MAX_FONT, fontSize + FONT_STEP);
+      storeSet(FONT_KEY, String(fontSize));
+      applyFont();
+    };
+    applyFont();
   }
 
   var deletes = document.getElementsByClassName
