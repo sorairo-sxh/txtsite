@@ -826,6 +826,71 @@ html.reader-dark code {
 html.reader-dark .experiment-note {
   color: #a7afa5;
 }
+
+/* in-template table of contents */
+.toc-panel {
+  margin: 10px 0 12px;
+  padding: 10px;
+  border: 1px solid #e4e1d7;
+  border-radius: 8px;
+  background: #fff;
+}
+.toc-panel-head {
+  margin-bottom: 6px;
+}
+.toc-filter {
+  width: 100%;
+  padding: 7px 9px;
+  margin: 4px 0 8px;
+  font-size: 16px;
+  border: 1px solid #c8c6bc;
+  border-radius: 4px;
+  background: #fff;
+  color: #23241f;
+}
+.toc-list {
+  max-height: 55vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border-top: 1px solid #ecebe4;
+}
+.toc-entry {
+  display: block;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid #ecebe4;
+  background: #fff;
+  color: #215c49;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.toc-entry:hover {
+  background: #f1efe7;
+}
+html.reader-dark .toc-panel {
+  background: #171b18;
+  border-color: #2b332c;
+}
+html.reader-dark .toc-filter {
+  background: #101210;
+  border-color: #3c463e;
+  color: #dfe4dd;
+}
+html.reader-dark .toc-list {
+  border-color: #2b332c;
+}
+html.reader-dark .toc-entry {
+  background: #171b18;
+  color: #8fd0b3;
+  border-color: #2b332c;
+}
+html.reader-dark .toc-entry:hover {
+  background: #20251f;
+}
 </style>
 </head>
 <body>
@@ -837,7 +902,7 @@ html.reader-dark .experiment-note {
 <p class="file-meta" id="reader-meta">正在加载…</p>
 <p class="reader-toolbar" id="book-switch"></p>
 <div class="reader-toolbar">
-<a class="btn" id="toc-link" href="b3-toc.html">目录</a>
+<button class="btn" id="toc-toggle" type="button">目录</button>
 <a class="btn" id="old-link" href="b3-c1.html">旧版阅读</a>
 <button class="btn" id="wrap-toggle" type="button">自动换行：开</button>
 </div>
@@ -848,6 +913,11 @@ html.reader-dark .experiment-note {
 <button class="btn" id="next-chapter" type="button">下一章</button>
 <form class="jump-form" id="chapter-form">第 <input type="number" id="chapter-input" min="1" step="1" inputmode="numeric"> 章 <button type="submit">跳章</button></form>
 </div>
+<section class="toc-panel" id="toc-panel" style="display:none">
+<div class="toc-panel-head"><strong>章节目录</strong> <button class="btn btn-sm" id="toc-close" type="button">关闭</button></div>
+<input class="toc-filter" id="toc-filter" type="search" placeholder="搜索章节标题…">
+<div class="toc-list" id="toc-list"><p class="hint">正在加载…</p></div>
+</section>
 <pre class="txt" id="content">加载中…</pre>
 <nav class="pager jump-nav">
 <span class="current" id="page-info">第 1 / 1 页</span>
@@ -918,6 +988,7 @@ html.reader-dark .experiment-note {
 
     var fsBtn = makeButton("reader-fs-btn", "全屏", "全屏阅读");
     var themeBtn = makeButton("reader-theme-btn", "黑夜", "切换黑夜/白天");
+    var fontFamilyBtn = makeButton("reader-font-family", "字体：默认", "切换字体");
     var minusBtn = makeButton("reader-font-minus", "A-", "减小字号");
     var plusBtn = makeButton("reader-font-plus", "A+", "放大字号");
     var fontLabel = document.createElement("span");
@@ -927,6 +998,7 @@ html.reader-dark .experiment-note {
 
     tools.appendChild(fsBtn);
     tools.appendChild(themeBtn);
+    tools.appendChild(fontFamilyBtn);
     tools.appendChild(minusBtn);
     tools.appendChild(fontLabel);
     tools.appendChild(plusBtn);
@@ -934,7 +1006,6 @@ html.reader-dark .experiment-note {
       pre.parentNode.insertBefore(tools, pre);
     }
 
-    var FS_KEY = "txtsite.reader.fs";
     var fsOn = false;
     function fsElement() {
       return (
@@ -985,28 +1056,22 @@ html.reader-dark .experiment-note {
     }
     fsBtn.onclick = function () {
       if (fsOn) {
-        storeSet(FS_KEY, "0");
         setFs(false);
         if (fsElement()) {
           exitNativeFs();
         }
       } else {
-        storeSet(FS_KEY, "1");
         setFs(true);
         requestNativeFs();
       }
     };
     function onFullscreenChange() {
-      if (fsElement() && !fsOn) {
-        storeSet(FS_KEY, "1");
-        setFs(true);
-      }
-      // Native fullscreen ends on page navigation, but the remembered
-      // reader-fs state must survive so the next chapter stays fullscreen.
-    }
-    function applyFsPreference() {
-      if (storeGet(FS_KEY) === "1") {
-        setFs(true);
+      if (fsElement()) {
+        if (!fsOn) {
+          setFs(true);
+        }
+      } else if (fsOn) {
+        setFs(false);
       }
     }
     if (document.addEventListener) {
@@ -1018,14 +1083,12 @@ html.reader-dark .experiment-note {
         function (e) {
           var key = e.keyCode || e.which;
           if (key === 27 && fsOn && !fsElement()) {
-            storeSet(FS_KEY, "0");
             setFs(false);
           }
         },
         false
       );
     }
-    applyFsPreference();
 
     var THEME_KEY = "txtsite.reader.theme";
     var storedTheme = storeGet(THEME_KEY);
@@ -1081,6 +1144,38 @@ html.reader-dark .experiment-note {
       applyFont();
     };
     applyFont();
+
+    var FONT_FAMILY_KEY = "txtsite.reader.fontfamily";
+    var FONT_FAMILIES = [
+      { label: "默认", css: "" },
+      {
+        label: "宋体",
+        css: '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif',
+      },
+      {
+        label: "黑体",
+        css: '"Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif',
+      },
+      {
+        label: "等宽",
+        css: '"Noto Sans Mono CJK SC", "Cascadia Mono", Consolas, "Courier New", monospace',
+      },
+    ];
+    var fontFamilyIndex = parseInt(storeGet(FONT_FAMILY_KEY), 10);
+    if (!(fontFamilyIndex >= 0 && fontFamilyIndex < FONT_FAMILIES.length)) {
+      fontFamilyIndex = 0;
+    }
+    function applyFontFamily() {
+      var preset = FONT_FAMILIES[fontFamilyIndex];
+      pre.style.fontFamily = preset.css;
+      fontFamilyBtn.innerHTML = "字体：" + preset.label;
+    }
+    fontFamilyBtn.onclick = function () {
+      fontFamilyIndex = (fontFamilyIndex + 1) % FONT_FAMILIES.length;
+      storeSet(FONT_FAMILY_KEY, String(fontFamilyIndex));
+      applyFontFamily();
+    };
+    applyFontFamily();
   }
 
   var deletes = document.getElementsByClassName
@@ -1109,6 +1204,8 @@ html.reader-dark .experiment-note {
   var lastBook = null;
   var cache = {};
   var cacheKeys = [];
+  var tocCache = {};
+  var tocOpenBook = "";
 
   var state = {
     bookId: "",
@@ -1207,7 +1304,11 @@ html.reader-dark .experiment-note {
   var meta = $("reader-meta");
   var readerBook = $("reader-book");
   var bookSwitch = $("book-switch");
-  var tocLink = $("toc-link");
+  var tocToggle = $("toc-toggle");
+  var tocPanel = $("toc-panel");
+  var tocClose = $("toc-close");
+  var tocFilter = $("toc-filter");
+  var tocList = $("toc-list");
   var oldLink = $("old-link");
   var pageInfo = $("page-info");
   var pageInput = $("page-input");
@@ -1240,7 +1341,6 @@ html.reader-dark .experiment-note {
     chapterInput.value = state.chapter;
     chapterInput.setAttribute("max", String(book.chapters));
     content.textContent = state.pages[state.page - 1] || "";
-    tocLink.setAttribute("href", book.toc);
     oldLink.setAttribute("href", oldHref(book, state.chapter, state.page));
     prevChapterBtn.disabled = state.chapter <= 1;
     nextChapterBtn.disabled = state.chapter >= book.chapters;
@@ -1296,6 +1396,7 @@ html.reader-dark .experiment-note {
         }
       }
       state.page = target;
+      closeToc();
       updateUI();
       savePosition();
       window.scrollTo(0, 0);
@@ -1366,6 +1467,7 @@ html.reader-dark .experiment-note {
     if (state.bookId === bookId) {
       return;
     }
+    closeToc();
     savePosition();
     var pos = positions[bookId] || { chapter: 1, page: 1 };
     loadChapter(bookId, pos.chapter, pos.page);
@@ -1389,6 +1491,90 @@ html.reader-dark .experiment-note {
     }
     updateBookButtons();
   }
+
+  function closeToc() {
+    tocPanel.style.display = "none";
+    tocToggle.innerHTML = "目录";
+    tocOpenBook = "";
+  }
+
+  function filterToc() {
+    var q = (tocFilter.value || "").toLowerCase();
+    var entries = tocList.getElementsByTagName("button");
+    for (var i = 0; i < entries.length; i++) {
+      var text = entries[i].textContent || "";
+      entries[i].style.display =
+        !q || text.toLowerCase().indexOf(q) !== -1 ? "" : "none";
+    }
+  }
+
+  function renderTocItems(bookId, items) {
+    tocList.innerHTML = "";
+    for (var i = 0; i < items.length; i++) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toc-entry";
+      btn.setAttribute("data-n", String(items[i].n));
+      btn.textContent = items[i].n + ". " + items[i].title;
+      tocList.appendChild(btn);
+    }
+    tocFilter.value = "";
+  }
+
+  function openToc() {
+    if (tocPanel.style.display !== "none") {
+      closeToc();
+      return;
+    }
+    var book = currentBook();
+    if (!book) {
+      return;
+    }
+    tocOpenBook = book.id;
+    tocToggle.innerHTML = "收起目录";
+    tocPanel.style.display = "block";
+    if (tocCache[book.id]) {
+      renderTocItems(book.id, tocCache[book.id]);
+      if (tocFilter.focus) {
+        tocFilter.focus();
+      }
+      return;
+    }
+    tocList.innerHTML = '<p class="hint">正在加载…</p>';
+    xhrJSON("reader-data/" + book.id + "/toc.json", function (err, data) {
+      if (tocOpenBook !== book.id) {
+        return;
+      }
+      if (err || !data || !data.length) {
+        tocList.innerHTML = '<p class="hint">目录加载失败。</p>';
+        return;
+      }
+      tocCache[book.id] = data;
+      renderTocItems(book.id, data);
+      if (tocFilter.focus) {
+        tocFilter.focus();
+      }
+    });
+  }
+
+  tocToggle.onclick = openToc;
+  tocClose.onclick = closeToc;
+  tocFilter.oninput = filterToc;
+  tocList.onclick = function (event) {
+    var e = event || window.event;
+    var target = e.target || e.srcElement;
+    while (target && target !== tocList && !target.getAttribute("data-n")) {
+      target = target.parentNode;
+    }
+    if (!target || target === tocList) {
+      return;
+    }
+    var n = parseInt(target.getAttribute("data-n"), 10);
+    var book = currentBook();
+    if (book && n >= 1) {
+      loadChapter(book.id, n, 1);
+    }
+  };
 
   nextPageBtn.onclick = goNextPage;
   prevPageBtn.onclick = goPrevPage;
