@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<title>模板阅读（实验） - TXT 在线书库</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<style>
+.reader-nav .jump-form {
+  margin-left: 0;
+  margin-top: 4px;
+}
+.reader-nav .jump-form input[type="number"] {
+  width: 4.5em;
+}
+.experiment-note {
+  color: #78786f;
+  font-size: 13px;
+}
+html.reader-dark .experiment-note {
+  color: #a7afa5;
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap"><a class="brand" href="index.html">TXT 在线书库 · dekcol.top</a><nav class="site-nav"><a href="index.html">全部文件</a><a href="about.html">关于本站</a></nav></div></header>
+<main class="wrap">
+<nav class="crumbs"><a href="index.html">全部文件</a> <span class="sep">/</span> <span id="reader-book">模板阅读</span></nav>
+<article class="reader">
+<h1 id="chapter-title">模板阅读（实验）</h1>
+<p class="file-meta" id="reader-meta">正在加载…</p>
+<p class="reader-toolbar" id="book-switch"></p>
+<div class="reader-toolbar">
+<a class="btn" id="toc-link" href="b3-toc.html">目录</a>
+<a class="btn" id="old-link" href="b3-c1.html">旧版阅读</a>
+<button class="btn" id="wrap-toggle" type="button">自动换行：开</button>
+</div>
+<div class="reader-toolbar reader-nav">
+<button class="btn" id="prev-chapter" type="button">上一章</button>
+<button class="btn" id="prev-page" type="button">上一页</button>
+<button class="btn btn-primary" id="next-page" type="button">下一页</button>
+<button class="btn" id="next-chapter" type="button">下一章</button>
+<form class="jump-form" id="chapter-form">第 <input type="number" id="chapter-input" min="1" step="1" inputmode="numeric"> 章 <button type="submit">跳章</button></form>
+</div>
+<pre class="txt" id="content">加载中…</pre>
+<nav class="pager jump-nav">
+<span class="current" id="page-info">第 1 / 1 页</span>
+<form class="jump-form" id="page-form"><input type="number" id="page-input" min="1" step="1" inputmode="numeric"> <button type="submit">跳页</button></form>
+</nav>
+<p class="experiment-note">实验模式：正文由 reader-data/ 下的 JSON 加载，翻页和换章不会改变网址。旧版章节页保持不变。</p>
+<noscript><p class="notice">需要开启 JavaScript 才能使用模板阅读；也可以直接打开旧版章节页。</p></noscript>
+</article>
+</main>
+<footer class="site-footer"><div class="wrap"><p>TXT 在线书库 · dekcol.top · 纯文本在线阅读 · <a href="about.html">关于本站</a></p></div></footer>
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var BOOKS_KEY = "txtsite.reader.template.book";
+  var POS_KEY = "txtsite.reader.template.pos";
+  var CACHE_LIMIT = 8;
+
+  var books = [];
+  var booksById = {};
+  var positions = {};
+  var lastBook = null;
+  var cache = {};
+  var cacheKeys = [];
+
+  var state = {
+    bookId: "",
+    chapter: 1,
+    page: 1,
+    totalPages: 1,
+    title: "",
+    pages: [],
+    loading: false
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+  function storeGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+  function storeSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (e) {}
+  }
+  function parseJSON(text, fallback) {
+    if (!text) {
+      return fallback;
+    }
+    try {
+      var value = JSON.parse(text);
+      return value === null || typeof value === "undefined" ? fallback : value;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function xhrJSON(url, callback) {
+    var xhr = new XMLHttpRequest();
+    var done = false;
+    function finish(err, data) {
+      if (done) {
+        return;
+      }
+      done = true;
+      callback(err, data);
+    }
+    xhr.open("GET", url, true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) {
+        return;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          finish(null, JSON.parse(xhr.responseText));
+        } catch (e) {
+          finish(e);
+        }
+      } else {
+        finish(new Error("HTTP " + xhr.status));
+      }
+    };
+    xhr.onerror = function () {
+      finish(new Error("network error"));
+    };
+    xhr.send();
+  }
+  function cacheSet(key, data) {
+    if (!cache[key]) {
+      cacheKeys.push(key);
+      if (cacheKeys.length > CACHE_LIMIT) {
+        var old = cacheKeys.shift();
+        delete cache[old];
+      }
+    }
+    cache[key] = data;
+  }
+  function currentBook() {
+    return booksById[state.bookId] || null;
+  }
+  function oldHref(book, chapter, page) {
+    return book.prefix + "c" + chapter + (page > 1 ? "-p" + page : "") + ".html";
+  }
+  function savePosition() {
+    if (!state.bookId) {
+      return;
+    }
+    positions[state.bookId] = { chapter: state.chapter, page: state.page };
+    lastBook = state.bookId;
+    storeSet(POS_KEY, JSON.stringify(positions));
+    storeSet(BOOKS_KEY, lastBook);
+  }
+
+  var content = $("content");
+  var chapterTitle = $("chapter-title");
+  var meta = $("reader-meta");
+  var readerBook = $("reader-book");
+  var bookSwitch = $("book-switch");
+  var tocLink = $("toc-link");
+  var oldLink = $("old-link");
+  var pageInfo = $("page-info");
+  var pageInput = $("page-input");
+  var chapterInput = $("chapter-input");
+  var prevChapterBtn = $("prev-chapter");
+  var prevPageBtn = $("prev-page");
+  var nextPageBtn = $("next-page");
+  var nextChapterBtn = $("next-chapter");
+
+  function updateBookButtons() {
+    var buttons = bookSwitch.getElementsByTagName("button");
+    for (var i = 0; i < buttons.length; i++) {
+      var active = buttons[i].getAttribute("data-book") === state.bookId;
+      buttons[i].className = active ? "btn btn-primary" : "btn";
+    }
+  }
+
+  function updateUI() {
+    var book = currentBook();
+    if (!book) {
+      return;
+    }
+    updateBookButtons();
+    chapterTitle.textContent = state.title || ("第 " + state.chapter + " 章");
+    readerBook.textContent = book.title;
+    meta.textContent = "第 " + state.chapter + " / " + book.chapters + " 章 · 第 " + state.page + " / " + state.totalPages + " 页";
+    pageInfo.textContent = "第 " + state.page + " / " + state.totalPages + " 页";
+    pageInput.value = state.page;
+    pageInput.setAttribute("max", String(state.totalPages));
+    chapterInput.value = state.chapter;
+    chapterInput.setAttribute("max", String(book.chapters));
+    content.textContent = state.pages[state.page - 1] || "";
+    tocLink.setAttribute("href", book.toc);
+    oldLink.setAttribute("href", oldHref(book, state.chapter, state.page));
+    prevChapterBtn.disabled = state.chapter <= 1;
+    nextChapterBtn.disabled = state.chapter >= book.chapters;
+    prevPageBtn.disabled = state.chapter <= 1 && state.page <= 1;
+    nextPageBtn.disabled = state.chapter >= book.chapters && state.page >= state.totalPages;
+    document.title = (state.title || "模板阅读") + " - " + book.title + " - TXT 在线书库";
+  }
+
+  function loadChapter(bookId, chapter, page) {
+    if (state.loading) {
+      return;
+    }
+    var book = booksById[bookId];
+    if (!book) {
+      return;
+    }
+    chapter = parseInt(chapter, 10);
+    if (!(chapter >= 1 && chapter <= book.chapters)) {
+      chapter = 1;
+    }
+    var requestedPage = page;
+    var key = bookId + "/" + chapter;
+    state.loading = true;
+    meta.textContent = "正在加载第 " + chapter + " 章…";
+
+    function handle(err, data) {
+      state.loading = false;
+      if (err || !data || !data.pages) {
+        if (state.pages.length) {
+          updateUI();
+        } else {
+          content.textContent = "加载失败，请刷新重试。";
+          meta.textContent = "加载失败";
+        }
+        return;
+      }
+      cacheSet(key, data);
+      state.bookId = bookId;
+      state.chapter = chapter;
+      state.title = data.title || ("第 " + chapter + " 章");
+      state.pages = data.pages.length ? data.pages : [""];
+      state.totalPages = state.pages.length;
+      var target = 1;
+      if (requestedPage === "last") {
+        target = state.totalPages;
+      } else {
+        target = parseInt(requestedPage, 10);
+        if (!(target >= 1)) {
+          target = 1;
+        }
+        if (target > state.totalPages) {
+          target = state.totalPages;
+        }
+      }
+      state.page = target;
+      updateUI();
+      savePosition();
+      window.scrollTo(0, 0);
+    }
+
+    if (cache[key]) {
+      handle(null, cache[key]);
+      return;
+    }
+    xhrJSON("reader-data/" + bookId + "/c" + chapter + ".json", handle);
+  }
+
+  function showPage(page) {
+    if (state.loading) {
+      return;
+    }
+    var book = currentBook();
+    if (!book) {
+      return;
+    }
+    page = parseInt(page, 10);
+    if (!(page >= 1 && page <= state.totalPages)) {
+      return;
+    }
+    if (page === state.page) {
+      return;
+    }
+    state.page = page;
+    updateUI();
+    savePosition();
+    window.scrollTo(0, 0);
+  }
+
+  function goNextPage() {
+    if (state.loading) {
+      return;
+    }
+    var book = currentBook();
+    if (!book) {
+      return;
+    }
+    if (state.page < state.totalPages) {
+      showPage(state.page + 1);
+    } else if (state.chapter < book.chapters) {
+      loadChapter(book.id, state.chapter + 1, 1);
+    }
+  }
+
+  function goPrevPage() {
+    if (state.loading) {
+      return;
+    }
+    var book = currentBook();
+    if (!book) {
+      return;
+    }
+    if (state.page > 1) {
+      showPage(state.page - 1);
+    } else if (state.chapter > 1) {
+      loadChapter(book.id, state.chapter - 1, "last");
+    }
+  }
+
+  function switchBook(bookId) {
+    if (state.loading || !booksById[bookId]) {
+      return;
+    }
+    if (state.bookId === bookId) {
+      return;
+    }
+    savePosition();
+    var pos = positions[bookId] || { chapter: 1, page: 1 };
+    loadChapter(bookId, pos.chapter, pos.page);
+  }
+
+  function renderBookButtons() {
+    bookSwitch.innerHTML = "";
+    for (var i = 0; i < books.length; i++) {
+      var book = books[i];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = book.title;
+      btn.setAttribute("data-book", book.id);
+      (function (item, button) {
+        button.onclick = function () {
+          switchBook(item.id);
+        };
+      })(book, btn);
+      bookSwitch.appendChild(btn);
+    }
+    updateBookButtons();
+  }
+
+  nextPageBtn.onclick = goNextPage;
+  prevPageBtn.onclick = goPrevPage;
+  nextChapterBtn.onclick = function () {
+    if (state.loading) {
+      return;
+    }
+    var book = currentBook();
+    if (book && state.chapter < book.chapters) {
+      loadChapter(book.id, state.chapter + 1, 1);
+    }
+  };
+  prevChapterBtn.onclick = function () {
+    if (state.loading) {
+      return;
+    }
+    var book = currentBook();
+    if (book && state.chapter > 1) {
+      loadChapter(book.id, state.chapter - 1, 1);
+    }
+  };
+  $("chapter-form").onsubmit = function (event) {
+    if (event && event.preventDefault) {
+      event.preventDefault();
+    }
+    if (!state.loading) {
+      var book = currentBook();
+      var n = parseInt(chapterInput.value, 10);
+      if (book && n >= 1 && n <= book.chapters) {
+        loadChapter(book.id, n, 1);
+      }
+    }
+    return false;
+  };
+  $("page-form").onsubmit = function (event) {
+    if (event && event.preventDefault) {
+      event.preventDefault();
+    }
+    if (!state.loading) {
+      showPage(pageInput.value);
+    }
+    return false;
+  };
+
+  positions = parseJSON(storeGet(POS_KEY), {});
+  if (!positions || typeof positions !== "object") {
+    positions = {};
+  }
+  lastBook = storeGet(BOOKS_KEY);
+
+  xhrJSON("reader-data/books.json", function (err, data) {
+    if (err || !data || !data.length) {
+      content.textContent = "加载失败：无法读取 reader-data/books.json。";
+      meta.textContent = "加载失败";
+      return;
+    }
+    books = data;
+    for (var i = 0; i < books.length; i++) {
+      booksById[books[i].id] = books[i];
+    }
+    renderBookButtons();
+    var startBook = lastBook && booksById[lastBook] ? lastBook : books[0].id;
+    var pos = positions[startBook] || { chapter: 1, page: 1 };
+    loadChapter(startBook, pos.chapter, pos.page);
+  });
+})();
+</script>
+</body>
+</html>
