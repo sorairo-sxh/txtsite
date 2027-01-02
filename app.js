@@ -73,6 +73,7 @@
       pre.parentNode.insertBefore(tools, pre);
     }
 
+    var FS_KEY = "txtsite.reader.fs";
     var fsOn = false;
     function fsElement() {
       return (
@@ -123,29 +124,47 @@
     }
     fsBtn.onclick = function () {
       if (fsOn) {
+        storeSet(FS_KEY, "0");
         setFs(false);
         if (fsElement()) {
           exitNativeFs();
         }
       } else {
+        storeSet(FS_KEY, "1");
         setFs(true);
         requestNativeFs();
       }
     };
     function onFullscreenChange() {
-      if (fsElement()) {
-        if (!fsOn) {
-          setFs(true);
-        }
-      } else if (fsOn) {
-        setFs(false);
+      if (fsElement() && !fsOn) {
+        storeSet(FS_KEY, "1");
+        setFs(true);
+      }
+      // Native fullscreen ends on page navigation, but the remembered
+      // reader-fs state must survive so the next chapter stays fullscreen.
+    }
+    function applyFsPreference() {
+      if (storeGet(FS_KEY) === "1") {
+        setFs(true);
       }
     }
     if (document.addEventListener) {
       document.addEventListener("fullscreenchange", onFullscreenChange, false);
       document.addEventListener("webkitfullscreenchange", onFullscreenChange, false);
       document.addEventListener("MSFullscreenChange", onFullscreenChange, false);
+      document.addEventListener(
+        "keydown",
+        function (e) {
+          var key = e.keyCode || e.which;
+          if (key === 27 && fsOn && !fsElement()) {
+            storeSet(FS_KEY, "0");
+            setFs(false);
+          }
+        },
+        false
+      );
     }
+    applyFsPreference();
 
     var THEME_KEY = "txtsite.reader.theme";
     var storedTheme = storeGet(THEME_KEY);
