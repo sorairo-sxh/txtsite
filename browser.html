@@ -826,8 +826,8 @@ html.reader-dark code {
 <p class="lead">在下方输入网址，可尝试内嵌打开，或直接在当前位置打开。普通 iframe 无法修改浏览器 UA；勾选下方「ECS 电脑 UA 代理」后，B 站链接会由 ECS 用电脑 UA 打开（电脑版页面），B 站视频会进入 ECS 视频播放器。</p>
 <div class="browser-bar"><input id="browser-url" type="text" inputmode="url" placeholder="输入网址，例如 https://music.163.com"><button class="btn btn-primary" id="browser-go" type="button">内嵌打开</button><button class="btn" id="browser-top" type="button">当前页打开</button></div>
 <label class="browser-block-option"><input type="checkbox" id="browser-block-popups" checked> 广告弹窗/自动跳转拦截（实验；登录或支付异常时取消勾选）</label>
-<label class="browser-block-option"><input type="checkbox" id="browser-ecs-proxy" checked> ECS 电脑 UA 代理（B站：电脑版页面 + 视频播放；实验）</label>
-<p class="browser-quick"><a class="btn" href="https://www.bilibili.com/" target="browser-frame">B站首页（电脑版·ECS代理）</a><a class="btn" href="https://sorairo-sxh.github.io/txtsite/bili.html">B站视频（热门·手机官方播放器）</a><a class="btn" href="https://music.163.com/" target="browser-frame">网易云音乐（试内嵌）</a><a class="btn" href="https://music.163.com/">网易云音乐（直接打开）</a><a class="btn" href="https://www.bilibili.com/anime/" target="browser-frame">B站番剧（电脑版·试内嵌）</a><a class="btn" href="https://www.bilibili.com/read/home" target="browser-frame">B站专栏（电脑版·试内嵌）</a><a class="btn" href="https://t.bilibili.com/" target="browser-frame">B站动态（电脑版·试内嵌）</a><a class="btn" href="https://live.bilibili.com/" target="browser-frame">B站直播（电脑版·试内嵌）</a><a class="btn" href="https://chat.deepseek.com/" target="browser-frame">DeepSeek（试内嵌）</a><a class="btn" href="https://www.bing.com/" target="browser-frame">Bing（试内嵌）</a></p>
+<label class="browser-block-option"><input type="checkbox" id="browser-ecs-proxy" checked> ECS 电脑 UA 代理（B站：电脑版页面 + 视频/番剧播放；实验）</label>
+<p class="browser-quick"><a class="btn" href="https://www.bilibili.com/" target="browser-frame">B站首页（电脑版·ECS代理）</a><a class="btn" href="https://sorairo-sxh.github.io/txtsite/bili.html">B站视频（热门·手机官方播放器）</a><a class="btn" href="https://music.163.com/" target="browser-frame">网易云音乐（试内嵌）</a><a class="btn" href="https://music.163.com/">网易云音乐（直接打开）</a><a class="btn" href="https://www.bilibili.com/anime/" target="browser-frame">B站番剧（电脑版·试内嵌）</a><a class="btn" href="https://39.106.92.22/bili-bangumi" target="browser-frame">B站番剧播放器（ECS）</a><a class="btn" href="https://39.106.92.22/bili-search" target="browser-frame">B站视频搜索（ECS）</a><a class="btn" href="https://39.106.92.22/bili-login" target="browser-frame">B站扫码登录（ECS）</a><a class="btn" href="https://www.bilibili.com/read/home" target="browser-frame">B站专栏（电脑版·试内嵌）</a><a class="btn" href="https://t.bilibili.com/" target="browser-frame">B站动态（电脑版·试内嵌）</a><a class="btn" href="https://live.bilibili.com/" target="browser-frame">B站直播（电脑版·试内嵌）</a><a class="btn" href="https://chat.deepseek.com/" target="browser-frame">DeepSeek（试内嵌）</a><a class="btn" href="https://www.bing.com/" target="browser-frame">Bing（试内嵌）</a></p>
 <p class="browser-view-tools"><button class="btn btn-primary" id="browser-rotate" type="button" title="每次旋转 90°">旋转 90°</button><button class="btn" id="browser-rotate-reset" type="button">复位</button><span class="browser-angle" id="browser-angle">当前 0°</span></p>
 <div class="browser-frame-wrap"><iframe id="browser-frame" name="browser-frame" title="站内浏览器" src="about:blank" allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe></div>
 <p class="hint">内嵌窗口里打不开的站点，请用「当前页打开」；要真正显示电脑版，需要设备浏览器自身支持「桌面版网站」设置。ECS 代理目前支持 B 站电脑版页面和 B 站视频（输入视频链接或 BV 号会自动进入 ECS 播放器）；其他站点仍直连，无法改 UA。网页内嵌无法移除页面内部广告；电脑上可在 Edge 安装 uBlock Origin 实现完整屏蔽（含内嵌页面）。</p>
@@ -842,6 +842,11 @@ html.reader-dark code {
   var lastUrl = '';
   function proxyFor(u) {
     if (!proxyBox || !proxyBox.checked || !u) { return ''; }
+    var sp = /^https?:\/\/space\.bilibili\.com(\/\d+(?:\/[^?#]*)?)(\?[^#]*)?/i.exec(u);
+    if (sp) { return PROXY_BASE + sp[1] + (sp[2] || ''); }
+    if (/^https?:\/\/(?:www\.|m\.)?bilibili\.com\/bangumi\/play\/(?:ep|ss)\d+/i.test(u)) {
+      return PROXY_BASE + '/bili-bangumi?url=' + encodeURIComponent(u);
+    }
     var vm = /^https?:\/\/(?:www\.|m\.)?bilibili\.com\/video\/(BV[0-9A-Za-z]{10})/i.exec(u);
     if (vm) { return PROXY_BASE + '/bili-player?bvid=' + vm[1]; }
     if (/^https?:\/\/(?:www\.|m\.)?bilibili\.com\//i.test(u)) {
