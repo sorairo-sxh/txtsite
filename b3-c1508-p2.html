@@ -895,6 +895,7 @@ html.reader-dark code {
 
     var fsBtn = makeButton("reader-fs-btn", "全屏", "全屏阅读");
     var themeBtn = makeButton("reader-theme-btn", "黑夜", "切换黑夜/白天");
+    var fontFamilyBtn = makeButton("reader-font-family", "字体：默认", "切换字体");
     var minusBtn = makeButton("reader-font-minus", "A-", "减小字号");
     var plusBtn = makeButton("reader-font-plus", "A+", "放大字号");
     var fontLabel = document.createElement("span");
@@ -904,6 +905,7 @@ html.reader-dark code {
 
     tools.appendChild(fsBtn);
     tools.appendChild(themeBtn);
+    tools.appendChild(fontFamilyBtn);
     tools.appendChild(minusBtn);
     tools.appendChild(fontLabel);
     tools.appendChild(plusBtn);
@@ -911,7 +913,6 @@ html.reader-dark code {
       pre.parentNode.insertBefore(tools, pre);
     }
 
-    var FS_KEY = "txtsite.reader.fs";
     var fsOn = false;
     function fsElement() {
       return (
@@ -962,28 +963,22 @@ html.reader-dark code {
     }
     fsBtn.onclick = function () {
       if (fsOn) {
-        storeSet(FS_KEY, "0");
         setFs(false);
         if (fsElement()) {
           exitNativeFs();
         }
       } else {
-        storeSet(FS_KEY, "1");
         setFs(true);
         requestNativeFs();
       }
     };
     function onFullscreenChange() {
-      if (fsElement() && !fsOn) {
-        storeSet(FS_KEY, "1");
-        setFs(true);
-      }
-      // Native fullscreen ends on page navigation, but the remembered
-      // reader-fs state must survive so the next chapter stays fullscreen.
-    }
-    function applyFsPreference() {
-      if (storeGet(FS_KEY) === "1") {
-        setFs(true);
+      if (fsElement()) {
+        if (!fsOn) {
+          setFs(true);
+        }
+      } else if (fsOn) {
+        setFs(false);
       }
     }
     if (document.addEventListener) {
@@ -995,14 +990,12 @@ html.reader-dark code {
         function (e) {
           var key = e.keyCode || e.which;
           if (key === 27 && fsOn && !fsElement()) {
-            storeSet(FS_KEY, "0");
             setFs(false);
           }
         },
         false
       );
     }
-    applyFsPreference();
 
     var THEME_KEY = "txtsite.reader.theme";
     var storedTheme = storeGet(THEME_KEY);
@@ -1058,6 +1051,38 @@ html.reader-dark code {
       applyFont();
     };
     applyFont();
+
+    var FONT_FAMILY_KEY = "txtsite.reader.fontfamily";
+    var FONT_FAMILIES = [
+      { label: "默认", css: "" },
+      {
+        label: "宋体",
+        css: '"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", serif',
+      },
+      {
+        label: "黑体",
+        css: '"Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif',
+      },
+      {
+        label: "等宽",
+        css: '"Noto Sans Mono CJK SC", "Cascadia Mono", Consolas, "Courier New", monospace',
+      },
+    ];
+    var fontFamilyIndex = parseInt(storeGet(FONT_FAMILY_KEY), 10);
+    if (!(fontFamilyIndex >= 0 && fontFamilyIndex < FONT_FAMILIES.length)) {
+      fontFamilyIndex = 0;
+    }
+    function applyFontFamily() {
+      var preset = FONT_FAMILIES[fontFamilyIndex];
+      pre.style.fontFamily = preset.css;
+      fontFamilyBtn.innerHTML = "字体：" + preset.label;
+    }
+    fontFamilyBtn.onclick = function () {
+      fontFamilyIndex = (fontFamilyIndex + 1) % FONT_FAMILIES.length;
+      storeSet(FONT_FAMILY_KEY, String(fontFamilyIndex));
+      applyFontFamily();
+    };
+    applyFontFamily();
   }
 
   var deletes = document.getElementsByClassName
