@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<title>B站视频 - TXT 在线书库</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<style>
+.bili-player-box {
+  display: none;
+  margin: 14px 0;
+}
+.bili-player-wrap {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  background: #000;
+  border-radius: 8px;
+}
+.bili-player-wrap iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.bili-now {
+  color: #78786f;
+  font-size: 14px;
+  margin: 6px 0;
+}
+.bili-list {
+  margin: 10px 0 16px;
+}
+.bili-item {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid #e4e2d8;
+  background: transparent;
+  color: #23241f;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bili-item:after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.bili-item img {
+  float: left;
+  width: 120px;
+  height: 72px;
+  object-fit: cover;
+  margin-right: 10px;
+  border-radius: 4px;
+  background: #ddd;
+}
+.bili-item .bili-title {
+  display: block;
+  color: #1f3f34;
+  font-size: 15px;
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+.bili-item .bili-meta {
+  display: block;
+  color: #78786f;
+  font-size: 12px;
+}
+html.reader-dark .bili-item .bili-title {
+  color: #d9e6df;
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap"><a class="brand" href="index.html">TXT 在线书库 · dekcol.top</a><nav class="site-nav"><a href="index.html">全部文件</a><a href="about.html">关于本站</a></nav></div></header>
+<main class="wrap">
+<article class="static-page">
+<h1>B站视频</h1>
+<p class="lead">点下面的热门视频，或粘贴 B站视频链接 / BV 号即可播放。这里使用 B站官方 iframe 播放器，手机 UA（包括 RC2）也能播放（约 360P）；不经过 ECS，不占 ECS 带宽。如果进入后没有自动播放，点一下播放器里的播放键。</p>
+<div class="browser-bar">
+<input id="bili-url" type="text" inputmode="url" placeholder="粘贴 B站视频链接或 BV 号，如 BV1GJ411x7h7">
+<button class="btn btn-primary" id="bili-go" type="button">播放</button>
+</div>
+<div class="bili-player-box" id="bili-player-box">
+<div class="bili-player-wrap">
+<iframe id="bili-frame" title="B站视频" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe>
+</div>
+<p class="bili-now" id="bili-now"></p>
+</div>
+<h2>热门视频</h2>
+<p class="hint" id="bili-list-status">正在加载热门视频…</p>
+<div class="bili-list" id="bili-list"></div>
+<p class="hint">这是 B站热门榜单的静态快照；需要最新/搜索/电脑版页面时，可以到 <a href="browser.html">站内浏览器</a>。如果 RC2 能打开 ECS 代理，B站电脑版和 720P 播放器在 <a href="https://39.106.92.22/browser">https://39.106.92.22/browser</a>（备用 <a href="https://dekcol-txt.pages.dev/browser">pages.dev/browser</a>）。</p>
+<p><a class="btn" href="index.html">返回首页</a> · <a class="btn" href="browser.html">站内浏览器</a> · <a class="btn" href="https://www.bilibili.com/">B站首页</a></p>
+</article>
+</main>
+<footer class="site-footer"><div class="wrap"><p>TXT 在线书库 · dekcol.top · 纯文本在线阅读 · <a href="about.html">关于本站</a></p></div></footer>
+<script>
+(function () {
+  "use strict";
+  var input = document.getElementById("bili-url");
+  var frame = document.getElementById("bili-frame");
+  var box = document.getElementById("bili-player-box");
+  var now = document.getElementById("bili-now");
+  var list = document.getElementById("bili-list");
+  var status = document.getElementById("bili-list-status");
+
+  function extractBvid(text) {
+    var m = /BV[0-9A-Za-z]{10}/.exec(text || "");
+    return m ? m[0] : "";
+  }
+  function playBvid(bvid) {
+    if (!bvid) { return; }
+    box.style.display = "block";
+    frame.src = "https://player.bilibili.com/player.html?bvid=" + encodeURIComponent(bvid) +
+      "&page=1&high_quality=1&danmaku=0&autoplay=1";
+    now.textContent = "正在播放：" + bvid + "（官方播放器，约 360P）";
+    if (box.scrollIntoView) { box.scrollIntoView(); }
+  }
+  document.getElementById("bili-go").onclick = function () {
+    var bvid = extractBvid(input.value);
+    if (!bvid) { input.focus(); return; }
+    playBvid(bvid);
+  };
+  input.addEventListener("keydown", function (e) {
+    if (e.keyCode === 13) {
+      if (e.preventDefault) { e.preventDefault(); }
+      document.getElementById("bili-go").click();
+    }
+  });
+  list.addEventListener("click", function (e) {
+    var node = e.target || e.srcElement;
+    while (node && node !== list && !node.getAttribute("data-bvid")) {
+      node = node.parentNode;
+    }
+    if (!node || node === list) { return; }
+    playBvid(node.getAttribute("data-bvid"));
+  });
+
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "bili-data.json", true);
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState !== 4) { return; }
+    if (xhr.status < 200 || xhr.status >= 300) {
+      status.textContent = "热门视频加载失败，可以直接粘贴 BV 播放。";
+      return;
+    }
+    var data;
+    try { data = JSON.parse(xhr.responseText); } catch (err) {
+      status.textContent = "热门视频数据解析失败。";
+      return;
+    }
+    var items = (data && data.items) || [];
+    if (!items.length) {
+      status.textContent = "暂无热门视频。";
+      return;
+    }
+    status.textContent = "共 " + items.length + " 个热门视频，点击即播：";
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bili-item";
+      btn.setAttribute("data-bvid", item.bvid);
+      var img = document.createElement("img");
+      img.setAttribute("referrerpolicy", "no-referrer");
+      img.setAttribute("alt", "");
+      img.src = item.pic || "";
+      btn.appendChild(img);
+      var title = document.createElement("span");
+      title.className = "bili-title";
+      title.textContent = item.title || item.bvid;
+      btn.appendChild(title);
+      var meta = document.createElement("span");
+      meta.className = "bili-meta";
+      var views = item.views == null ? "" : " · 播放 " + item.views;
+      meta.textContent = (item.owner || "") + views + " · " + item.bvid;
+      btn.appendChild(meta);
+      list.appendChild(btn);
+    }
+  };
+  xhr.send();
+
+  var initial = extractBvid(location.search || "");
+  if (initial) {
+    input.value = initial;
+    playBvid(initial);
+  }
+})();
+</script>
+</body>
+</html>
