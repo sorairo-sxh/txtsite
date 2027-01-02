@@ -573,6 +573,12 @@ pre.txt.pre-nowrap {
 .browser-quick {
   margin: 10px 0;
 }
+.browser-block-option {
+  display: block;
+  margin: 0 0 10px;
+  color: #4b4c45;
+  font-size: 14px;
+}
 .browser-view-tools {
   margin: 8px 0;
 }
