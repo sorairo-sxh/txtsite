@@ -588,6 +588,12 @@ pre.txt.pre-nowrap {
 .browser-quick {
   margin: 10px 0;
 }
+.browser-block-option {
+  display: block;
+  margin: 0 0 10px;
+  color: #4b4c45;
+  font-size: 14px;
+}
 .browser-view-tools {
   margin: 8px 0;
 }
@@ -819,17 +825,35 @@ html.reader-dark code {
 <h1>站内浏览器</h1>
 <p class="lead">在下方输入网址，可尝试内嵌打开，或直接在当前位置打开。注意：网页无法修改浏览器 UA，iframe 也继承设备 UA；很多站点（如网易云音乐、B 站）禁止被内嵌，会自动跳出或显示手机版。</p>
 <div class="browser-bar"><input id="browser-url" type="text" inputmode="url" placeholder="输入网址，例如 https://music.163.com"><button class="btn btn-primary" id="browser-go" type="button">内嵌打开</button><button class="btn" id="browser-top" type="button">当前页打开</button></div>
+<label class="browser-block-option"><input type="checkbox" id="browser-block-popups" checked> 广告弹窗/自动跳转拦截（实验；登录或支付异常时取消勾选）</label>
 <p class="browser-quick"><a class="btn" href="https://music.163.com/" target="browser-frame">网易云音乐（试内嵌）</a><a class="btn" href="https://music.163.com/">网易云音乐（直接打开）</a><a class="btn" href="https://www.bilibili.com/anime/" target="browser-frame">B站番剧（电脑版·试内嵌）</a><a class="btn" href="https://www.bilibili.com/read/home" target="browser-frame">B站专栏（电脑版·试内嵌）</a><a class="btn" href="https://t.bilibili.com/" target="browser-frame">B站动态（电脑版·试内嵌）</a><a class="btn" href="https://live.bilibili.com/" target="browser-frame">B站直播（电脑版·试内嵌）</a><a class="btn" href="https://chat.deepseek.com/" target="browser-frame">DeepSeek（试内嵌）</a><a class="btn" href="https://www.bing.com/" target="browser-frame">Bing（试内嵌）</a></p>
 <p class="browser-view-tools"><button class="btn btn-primary" id="browser-rotate" type="button" title="每次旋转 90°">旋转 90°</button><button class="btn" id="browser-rotate-reset" type="button">复位</button><span class="browser-angle" id="browser-angle">当前 0°</span></p>
 <div class="browser-frame-wrap"><iframe id="browser-frame" name="browser-frame" title="站内浏览器" src="about:blank" allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe></div>
-<p class="hint">内嵌窗口里打不开的站点，请用「当前页打开」；要真正显示电脑版，需要设备浏览器自身支持「桌面版网站」设置。</p>
+<p class="hint">内嵌窗口里打不开的站点，请用「当前页打开」；要真正显示电脑版，需要设备浏览器自身支持「桌面版网站」设置。网页内嵌无法移除页面内部广告；电脑上可在 Edge 安装 uBlock Origin 实现完整屏蔽（含内嵌页面）。</p>
 <script>
 (function () {
   var input = document.getElementById('browser-url');
   var frame = document.getElementById('browser-frame');
   var wrap = document.getElementsByClassName('browser-frame-wrap')[0];
+  var blockBox = document.getElementById('browser-block-popups');
   var angle = 0;
   var angleLabel = document.getElementById('browser-angle');
+  function applySandbox() {
+    var tokens = 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-top-navigation-by-user-activation';
+    if (blockBox && !blockBox.checked) {
+      tokens += ' allow-popups allow-popups-to-escape-sandbox';
+    }
+    frame.setAttribute('sandbox', tokens);
+  }
+  applySandbox();
+  if (blockBox) {
+    blockBox.onchange = function () {
+      applySandbox();
+      if (frame.getAttribute('src') && frame.getAttribute('src') !== 'about:blank') {
+        frame.src = frame.src;
+      }
+    };
+  }
   function applyRotation() {
     if (!wrap || !frame) { return; }
     var w = wrap.clientWidth;
@@ -954,6 +978,7 @@ html.reader-dark code {
       pre.parentNode.insertBefore(tools, pre);
     }
 
+    var FS_KEY = "txtsite.reader.fs";
     var fsOn = false;
     function fsElement() {
       return (
@@ -1004,29 +1029,47 @@ html.reader-dark code {
     }
     fsBtn.onclick = function () {
       if (fsOn) {
+        storeSet(FS_KEY, "0");
         setFs(false);
         if (fsElement()) {
           exitNativeFs();
         }
       } else {
+        storeSet(FS_KEY, "1");
         setFs(true);
         requestNativeFs();
       }
     };
     function onFullscreenChange() {
-      if (fsElement()) {
-        if (!fsOn) {
-          setFs(true);
-        }
-      } else if (fsOn) {
-        setFs(false);
+      if (fsElement() && !fsOn) {
+        storeSet(FS_KEY, "1");
+        setFs(true);
+      }
+      // Native fullscreen ends on page navigation, but the remembered
+      // reader-fs state must survive so the next chapter stays fullscreen.
+    }
+    function applyFsPreference() {
+      if (storeGet(FS_KEY) === "1") {
+        setFs(true);
       }
     }
     if (document.addEventListener) {
       document.addEventListener("fullscreenchange", onFullscreenChange, false);
       document.addEventListener("webkitfullscreenchange", onFullscreenChange, false);
       document.addEventListener("MSFullscreenChange", onFullscreenChange, false);
+      document.addEventListener(
+        "keydown",
+        function (e) {
+          var key = e.keyCode || e.which;
+          if (key === 27 && fsOn && !fsElement()) {
+            storeSet(FS_KEY, "0");
+            setFs(false);
+          }
+        },
+        false
+      );
     }
+    applyFsPreference();
 
     var THEME_KEY = "txtsite.reader.theme";
     var storedTheme = storeGet(THEME_KEY);
